@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>بوابة دفع سترايب 2026</title>
+  <script src="js.stripe.com"></script>
+  <style>
+    #card-element { border: 1px solid #ccc; padding: 12px; border-radius: 4px; margin: 10px 0; }
+    button { background: #5469d4; color: white; border: 0; padding: 10px 16px; cursor: pointer; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h2>إتمام عملية الدفع للمستخدم USER_123</h2>
+  <form id="payment-form">
+    <input type="number" id="amount" placeholder="المبلغ بالدولار" required step="0.01" value="1.00" />
+    <div id="card-element"></div>
+    <div id="card-errors" role="alert" style="color: red;"></div>
+    <button id="submit">ادفع الآن</button>
+  </form>
+
+  <script>
+    const stripe = Stripe('pk_test_51SnNJtC3zJB9gFGMfqaHeWFQfAmRl7kY6QvZLcJZMPTOLfPuvTJXLkkCHmdw6GHHIUf7IVZ8Nuiuc2LazBW3wNFW002L5AqvEd'); // مفتاحك العام
+    const elements = stripe.elements();
+    const card = elements.create('card');
+    card.mount('#card-element');
+
+    const form = document.getElementById('payment-form');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.getElementById('submit').disabled = true;
+
+      const userId = "USER_123"; 
+      const amountVal = document.getElementById('amount').value;
+      const amountInCents = Math.round(parseFloat(amountVal) * 100);
+
+      const response = await fetch('/create-payment-intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: amountInCents, userId: userId }),
+      });
+      
+      const { clientSecret, error: backendError } = await response.json();
+      if (backendError) { alert(backendError); document.getElementById('submit').disabled = false; return; }
+
+      const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: { card: card },
+      });
+
+      if (error) {
+        document.getElementById('card-errors').textContent = error.message;
+        document.getElementById('submit').disabled = false;
+      } else if (paymentIntent.status === 'succeeded') {
+        alert('تمت العملية بنجاح! ستصلك الجواهر تلقائياً بعد لحظات.');
+      }
+    });
+  </script>
+</body>
+</html>
