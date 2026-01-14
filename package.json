@@ -1,0 +1,16 @@
+{
+  "name": "stripe-gems-app",
+  "version": "1.0.0",
+  "description": "Automatic gem delivery with Stripe",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "stripe": "^15.1.0",
+    "body-parser": "^1.20.2",
+    "fs": "^0.0.1-security",
+    "path": "^0.12.7"
+  }
+}
